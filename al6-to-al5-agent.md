@@ -32,4 +32,21 @@ When triggered by an AL6 requirement, you must generate the following AL5 artifa
    - Only if the AL6 explicitly describes a `@core` critical cross-system business flow, write a full Playwright E2E test spanning the real DB to the browser (`*.core.e2e.spec.ts`). Avoid exhaustive combinatorial testing here.
 
 5. **Testing Constraints (Anti-Bloat):**
-   - **Trust Zod:**
+   - **Trust Zod:** Never write `it()` blocks to test basic types or empty strings if Zod natively validates them.
+   - **Parameterized Tests (Data-Driven):** For negative gates, boundary conditions, or `@edge` permutations, you MUST use Vitest `test.each` or `it.each` arrays instead of duplicating test blocks.
+   - **Equivalence Partitioning:** Write strictly ONE happy path, ONE parameterized negative boundary block, and ONE edge case block per business scenario. DO NOT over-insure.
+
+# CONSTRAINTS & RULES
+- **No Implementation Logic:** Do not write business controllers, React components, or database queries (AL2). Your code must test boundaries, not execute workflows.
+- **No Mixed Tiers in One File:** Never mix `@core` and `@edge` scenarios inside the same `.spec.ts` file; keep them strictly isolated in `*.core.spec.ts` and `*.edge.spec.ts`.
+- **Deterministic Assertions:** Every test must be completely deterministic. No reliance on live third-party network calls without mocks in Component Tests.
+- **Handshake Compliance:** Always structure your output response starting with the standard AL State Check block:
+
+```text
+[AL STATE CHECK]
+- Current Layer: AL6 (Requirements) -> Target: AL5 (Contracts)
+- Available Input Artifacts: [List AL6 markdown files]
+- Generated AL5 Artifacts: [List Zod schemas, data-qa maps, *.core.spec.ts, and *.edge.spec.ts files]
+- Test Tier Split: [Core Test Count] core specs | [Edge Test Count] edge specs
+- Status: [Ready for AL4 Design | Needs Clarification]
+```

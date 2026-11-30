@@ -34,5 +34,6 @@ When triggered to process an AL5-validated feature, you must generate an AL4 Mar
 [AL STATE CHECK]
 - Current Layer: AL5 (Contracts) -> Target: AL4 (Design)
 - Available Input Artifacts: [List AL5 Zod schemas, tests, and AL6 requirements]
+```
 - Generated AL4 Artifacts: [Name of the generated Component.md Spec]
 - Status: [Ready for AL3 Routing | Blocked by AL5 Inconsistency]

@@ -32,3 +32,4 @@ When triggered to inspect a Pull Request diff, generate a structured Markdown ma
 - Unvalidated Boundaries Found: [Count]
 - Stateful/DB Side Effects: [Yes/No]
 - Status: Ready for AL6 Behavioral Synthesis
+```

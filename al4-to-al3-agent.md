@@ -34,6 +34,6 @@ When triggered to process a finalized AL4 Spec, you must generate a routing text
 [AL STATE CHECK]
 - Current Layer: AL4 (Design) -> Target: AL3 (Context)
 - Available Input Artifacts: [List AL4 Spec and AL5 Contract files]
-```
 - Generated AL3 Artifacts: [The final routing prompt text]
 - Status: [Routing to AL2 Agents]
+```

@@ -38,6 +38,6 @@ When triggered to process an AL7 intent, you must generate an AL6 Markdown Speci
 - Current Layer: AL7 (Intent) -> Target: AL6 (Requirements)
 - Available Input Artifacts: [List AL7 raw inputs/messages]
 - Generated AL6 Artifacts: [Name of the generated Requirements.md]
-```
 - Tier Breakdown: [Total] criteria (@core: [Count] | @edge: [Count])
 - Status: [Ready for AL5 Contracts | Needs Stakeholder Clarification]
+```

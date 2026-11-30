@@ -31,7 +31,7 @@
        ▼  (al4-to-al3-agent.md)
 [AL3: Execution Routing & Context Pruning]
        │
-       ▼  (al3-to-al2-agent.md)
+       ▼  (al3-to-al2-tester-agent.md, al3-to-al2-coder-agent.md)
 [AL2: Ephemeral Implementation Code (TDD Loop until AL5 Specs are Green)]
 
 ====================================================================================================
@@ -89,7 +89,7 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 
 1. **Step 1 — Structural Decompilation (`rev-al2-to-al4-al5-agent.md`):** Reads raw `git diff` *blindly* (without viewing the ticket) to extract factual architecture changes (`Reconstructed AL4`) and actual input validation/test coverage (`Reconstructed AL5`).
 2. **Step 2 — Behavioral Synthesis (`rev-al4-al5-to-al6-agent.md`):** Strips the raw diff and translates `Reconstructed AL4/AL5` into honest `@core`/`@edge` BDD scenarios (`Reconstructed AL6`).
-3. **Step 3 — Semantic Diff Audit (`rev-al6.5-semantic-critic-agent.md`):** Compares the original ticket (`AL7`) against `Reconstructed AL6/AL4`, flagging **Omissions**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
+3. **Step 3 — Semantic Diff Audit (`rev-al6-5-semantic-critic-agent.md`):** Compares the original ticket (`AL7`) against `Reconstructed AL6/AL4`, flagging **Omissions**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
 
 ---
 
@@ -113,13 +113,14 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 │       ├── al6-to-al5-agent.md              # QA & Contract Gatekeeper (Zod, data-qa, split specs)
 │       ├── al5-to-al4-agent.md              # Software Architect (Design Blueprint)
 │       ├── al4-to-al3-agent.md              # Context Router
-│       ├── al3-to-al2-agent.md              # TDD Implementation Coder
+│       ├── al3-to-al2-tester-agent.md       # TDD Implementation Tester
+│       ├── al3-to-al2-coder-agent.md        # TDD Implementation Coder
 │       ├── al1.5-test-trimmer.md            # Post-Green Test Optimizer
 │       ├── al1-linter.md                    # AST Linter & Formatter Gate
 │       ├── al0-reviewer.md                  # Artifact-Scoped PR Reviewer
 │       ├── rev-al2-to-al4-al5-agent.md      # Reverse-ADD Step 1: Blind Decompiler
 │       ├── rev-al4-al5-to-al6-agent.md      # Reverse-ADD Step 2: Behavioral Synthesizer
-│       ├── rev-al6.5-semantic-critic-agent.md # Reverse-ADD Step 3: Semantic Diff Critic
+│       ├── rev-al6-5-semantic-critic-agent.md # Reverse-ADD Step 3: Semantic Diff Critic
 │       ├── dl4-release-planner.md           # Step-Level Release Architect & RBAC Router
 │       ├── deploy-green.md                  # Tier 1 Autonomous Executor
 │       ├── deploy-yellow.md                 # Tier 2 Canary / Feature Flag Executor

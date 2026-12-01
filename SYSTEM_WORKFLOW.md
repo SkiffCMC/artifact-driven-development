@@ -137,4 +137,48 @@ Executes independently after PR merge to safely roll out changes to production e
 | Execution Trigger | Test Suite Command | Quality & Review Gates | Deployment Routing |
 | :--- | :--- | :--- | :--- |
 | **On Pull Request** | `pnpm test:core` (`*.core.spec.ts` + all non-`.edge.` specs) | `AL1-2` Size Check + `AL1` Linter + `AL0` Scoped Review (or `ADD-Reverse` Critic) | Handed off to `ADD-Deployment` post-merge |
-| **Nightly Cron (`02:00 UTC`)** | `pnpm test:all` (All `core`, standard, and `*.edge.spec.ts` suites) | Failures auto-
+| **Nightly Cron (`02:00 UTC`)** | `pnpm test:all` (All `core`, standard, and `*.edge.spec.ts` suites) | Failures auto-logged to `docs/al7-intent/tech-debt-backlog.md` | None (Diagnostic) |
+| **Production Release** | `pnpm test:all` (Mandatory before any `YELLOW` or `RED` step) | `dl4-to-dl3-release-planner.md` Runbook approved | `GREEN` (Auto) / `YELLOW` (Flag Gate) / `RED` (Backup + Approval) |
+
+---
+
+## Repository Directory Map
+
+```text
+.
+├── al7-to-al6-agent.md                      # Full ADD: System Analyst (@core/@edge BDD)
+├── al7-to-al5-bug-reproducer.md             # ADD-Light: Bug Reproducer (AL7 -> Failing AL5 Test)
+├── al6-to-al5-agent.md                      # QA & Contract Gatekeeper (Zod, data-qa, split specs)
+├── al5-to-al4-agent.md                      # Software Architect (Design Blueprint)
+├── al4-to-al3-agent.md                      # Context Router
+├── al3-to-al2-tester-agent.md               # TDD Implementation Tester
+├── al3-to-al2-coder-agent.md                # TDD Implementation Coder
+├── al1-5-test-trimmer.md                    # Post-Green Test Optimizer
+├── al1-2-pr-slicer.md                       # Stacked PR Decomposer (Size S | M | L)
+├── al1-linter.md                            # AST Linter, Type-Check & One-Line Comment Gate
+├── al0-reviewer.md                          # Artifact-Scoped PR Reviewer (Full ADD & ADD-Light)
+├── rev-al2-to-al4-al5-agent.md              # ADD-Reverse Step 1: Blind Decompiler
+├── rev-al4-al5-to-al6-agent.md              # ADD-Reverse Step 2: Behavioral Synthesizer
+├── rev-al6-5-semantic-critic-agent.md       # ADD-Reverse Step 3: Semantic Diff Critic
+├── dl4-to-dl3-release-planner.md            # ADD-Deployment: Release Architect & RBAC Router
+├── deploy-green.md                          # ADD-Deployment: Tier 1 Autonomous Executor
+├── deploy-yellow.md                         # ADD-Deployment: Tier 2 Canary / Feature Flag Executor
+├── deploy-red.md                            # ADD-Deployment: Tier 3 Critical Infra / DB Executor
+├── architect.md                             # Layer Architecture Reference
+├── README.md                                # Repository Overview & Quickstart
+├── SYSTEM_WORKFLOW.md                       # This master specification
+├── contracts/                               # AL5 Source of Truth (Zod, data-qa, *.core/edge.spec.ts)
+├── docs/
+│   ├── al7-intent/
+│   │   └── tech-debt-backlog.md             # Auto-captured out-of-scope findings & nightly edge failures
+│   ├── al6-requirements/                    # Approved BDD specifications
+│   ├── al4-design/                          # Approved architectural blueprints
+│   └── dl4-release-plans/                   # Generated step-level release runbooks
+└── src/                                     # AL2 Ephemeral Implementation
+```
+
+---
+
+## Handshake & State Verification Protocol
+
+Every agent transition MUST emit a standardized state block (`[AL STATE CHECK]`, `[REVERSE-AL STATE CHECK]`, or `[DL STATE CHECK]`) at the top or bottom of its output. CI/CD pipelines and orchestrators parse these blocks to enforce layer invariants, verify test tier splits, validate PR slice sizes, and route deployment steps without human guesswork.

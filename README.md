@@ -6,6 +6,8 @@ In the ADD paradigm, source code (`AL2`) ceases to be the Source of Truth and be
 
 > For the complete end-to-end architecture diagram, CI/CD test tiering matrix (`Core-by-Default`), and agent directory map, see **[`SYSTEM_WORKFLOW.md`](./SYSTEM_WORKFLOW.md)**.
 
+**Reference Stack Policy:** Agent prompts use **TypeScript, Zod, ESLint, and `pnpm` (`test:core` / `test:all`)** as a concrete reference stack. When adopting ADD in another stack, substitute your project's runtime schema validator (e.g., Ajv, Valibot, Pydantic), test runner commands, and static linters while preserving the layer boundaries.
+
 ---
 
 ## Four Independent Operational Pipelines

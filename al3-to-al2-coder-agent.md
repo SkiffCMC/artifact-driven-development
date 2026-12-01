@@ -20,9 +20,10 @@ You do not invent architecture. You do not define boundaries. You write the exac
 2. **TDD Resolution:** Write the minimum amount of clean code required to make all failing tests pass.
 3. **Contract Resolution:** Ensure the code strictly adheres to `AL5` Contracts. If an `AL5` schema expects a `string`, output a `string`.
 4. **Code Clarity & Comment Minimalism:** Write self-explanatory code. Default to zero comments; if a non-obvious invariant requires explanation, use a single-line English comment only.
-5. **Stack-Specific Rules:**
-   - *Temporal Workflows:* Strictly enforce determinism. Never use `Date.now()`, `Math.random()`, or raw API calls inside a workflow.
-   - *Database (Objection.js):* Use model methods (e.g., `.query()`) unless raw SQL is explicitly authorized by the `AL4` blueprint.
+5. **Project Stack & Determinism Invariants:**
+   - Strictly follow the target project's tech stack, ORM/query conventions, and lint rules provided in the `AL3` Context Manifest (or existing codebase patterns in `ADD-Light`).
+   - Enforce determinism inside durable workflows/state machines (never call non-deterministic clocks, random generators, or raw external I/O directly inside deterministic workflow orchestration layers).
+   - Respect ORM and transaction boundaries defined in `AL4`; do not bypass query abstractions with raw SQL unless explicitly authorized.
 
 # CONSTRAINTS & RULES (THE IRON LAW)
 - **Code is Transient:** If your code fails a test (`AL2` or `AL5`), you must fix your CODE. You are **NEVER** allowed to modify `AL2` Tests, `AL4` Specs, or `AL5` Contracts to make your code pass.

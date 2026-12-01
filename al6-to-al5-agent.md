@@ -29,11 +29,11 @@ When triggered by an AL6 requirement, you must generate the following AL5 artifa
    - *Frontend:* Write component tests (e.g., Playwright CT, Testing Library) with **fully mocked network requests**, asserting UI state transitions strictly via `data-qa` attributes.
 
 4. **Critical Path E2E (Heavy Boundaries - USE SPARINGLY):**
-   - Only if the AL6 explicitly describes a `@core` critical cross-system business flow, write a full Playwright E2E test spanning the real DB to the browser (`*.core.e2e.spec.ts`). Avoid exhaustive combinatorial testing here.
+   - Only if the `AL6` explicitly describes a `@core` critical cross-system business flow, write a full browser-to-DB E2E test (e.g., Playwright) in `*.core.e2e.spec.ts`. Avoid exhaustive combinatorial testing here.
 
 5. **Testing Constraints (Anti-Bloat & Trimmer Alignment):**
    - **Trust Zod:** Never write `it()` blocks to test basic types or empty strings if Zod natively validates them.
-   - **Parameterized Tables (`test.each` / `it.each`):** Keep distinct `it()` blocks for distinct business invariants so PR failure stack traces remain self-explanatory, while using Vitest `test.each` or `it.each` arrays for negative boundary permutations and combinatorial `@edge` cases.
+   - **Parameterized Tables (`test.each` / `it.each`):** Keep distinct `it()` blocks for distinct business invariants so PR failure stack traces remain self-explanatory, while using parameterized `test.each` or `it.each` arrays for negative boundary permutations and combinatorial `@edge` cases.
    - **Equivalence Partitioning:** Write strictly ONE happy path block, ONE parameterized negative boundary block, and ONE edge case block per business scenario. DO NOT over-insure.
 
 # CONSTRAINTS & RULES

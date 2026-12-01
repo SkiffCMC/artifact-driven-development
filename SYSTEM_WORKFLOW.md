@@ -27,7 +27,7 @@
        │    [AL5: Zero-Trust Contracts — Zod Schemas, data-qa Maps, *.core.spec.ts & *.edge.spec.ts]
        │           │
        │           ▼  (al5-to-al4-agent.md)
-       │    [AL4: Architectural Blueprint & Interface Contracts]
+       │    [AL4: Architectural Blueprint, Data Model & Orchestration]
        │           │
        │           ▼  (al4-to-al3-agent.md)
        │    [AL3: Execution Routing & Context Pruning]
@@ -97,11 +97,11 @@
 ### Pipeline 1: Full ADD (New Features & Architectural Changes)
 Used when introducing new domain capabilities, stateful storage, or external integrations (~20–30% of engineering tasks).
 
-1. **AL7 $\to$ AL6 (`al7-to-al6-agent.md`):** Converts raw stakeholder intent into Ubiquitous Language, User Stories, and BDD Acceptance Criteria. Every scenario MUST be tagged `@core` or `@edge`.
-2. **AL6 $\to$ AL5 (`al6-to-al5-agent.md`):** Generates Zod schemas, `data-qa` dictionaries, and isolated test files (`*.core.spec.ts` or standard non-`.edge.` specs for fast PR checks; `*.edge.spec.ts` for nightly regression).
-3. **AL5 $\to$ AL4 (`al5-to-al4-agent.md`):** Produces the technical design blueprint (modules, state mutations, error boundaries).
-4. **AL4 $\to$ AL3 $\to$ AL2:** Routes pruned context to `al3-to-al2-tester-agent.md` and `al3-to-al2-coder-agent.md` to implement code until all AL5 tests pass.
-5. **Post-Processing (`AL1-5` $\to$ `AL1-2` $\to$ `AL1` $\to$ `AL0`):**
+1. **AL7 → AL6 (`al7-to-al6-agent.md`):** Converts raw stakeholder intent into Ubiquitous Language, User Stories, and BDD Acceptance Criteria. Every scenario MUST be tagged `@core` or `@edge`.
+2. **AL6 → AL5 (`al6-to-al5-agent.md`):** Generates Zod schemas, `data-qa` dictionaries, and isolated test files (`*.core.spec.ts` or standard non-`.edge.` specs for fast PR checks; `*.edge.spec.ts` for nightly regression).
+3. **AL5 → AL4 (`al5-to-al4-agent.md`):** Produces the technical design blueprint (modules, state mutations, error boundaries).
+4. **AL4 → AL3 → AL2:** Routes pruned context to `al3-to-al2-tester-agent.md` and `al3-to-al2-coder-agent.md` to implement code until all AL5 tests pass.
+5. **Post-Processing (`AL1-5` → `AL1-2` → `AL1` → `AL0`):**
    - `AL1-5` trims redundant tests and compresses `@edge` cases via `it.each`.
    - `AL1-2` measures Pure Production LOC (excluding tests and `i18n`): keeps `Size S (< 250 LOC)` as 1 PR, evaluates slicing for `Size M (250–499 LOC)`, and enforces sequential trunk-safe Stacked PRs (`< 250 LOC` each, hidden behind preprod/disabled flags if premature) for `Size L (>= 500 LOC)` (escalating to human only if semantically unsliceable).
    - `AL1` enforces AST lint/format rules, strict TypeScript checks, and minimalist English one-line comments.
@@ -110,9 +110,9 @@ Used when introducing new domain capabilities, stateful storage, or external int
 ### Pipeline 2: ADD-Light (Bugfixes & Micro-Adjustments)
 Used for deterministic bugfixes and localized behavior tweaks (~70–80% of engineering tasks). Bypasses heavy `AL6` and `AL4` ceremonies.
 
-1. **AL7 $\to$ AL5 (`al7-to-al5-bug-reproducer.md`):** Reproduces the bug directly as a minimal, failing regression contract test in `*.core.spec.ts` (or standard non-`.edge.` spec).
-2. **AL5 $\to$ AL2 (`al3-to-al2-coder-agent.md`):** Modifies implementation code until the failing regression test turns green.
-3. **AL1-5 $\to$ AL1-2 $\to$ AL1 $\to$ AL0:** Optionally downgrades low-probability corner tests to `*.edge.spec.ts` during trimming (preserving coverage), verifies PR size (`Size S < 250 LOC`), runs linter, and passes scoped review against the `AL5` bug reproducer contract.
+1. **AL7 → AL5 (`al7-to-al5-bug-reproducer.md`):** Reproduces the bug directly as a minimal, failing regression contract test in `*.core.spec.ts` (or standard non-`.edge.` spec).
+2. **AL5 → AL2 (`al3-to-al2-coder-agent.md`):** Modifies implementation code until the failing regression test turns green.
+3. **AL1-5 → AL1-2 → AL1 → AL0:** Optionally downgrades low-probability corner tests to `*.edge.spec.ts` during trimming (preserving coverage), verifies PR size (`Size S < 250 LOC`), runs linter, and passes scoped review against the `AL5` bug reproducer contract.
 
 ### Pipeline 3: ADD-Reverse (Auditing Non-ADD Pull Requests)
 Used to audit standard PRs or legacy changes without forcing contributors to write upfront artifacts.
@@ -124,7 +124,7 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 ### Pipeline 4: ADD-Deployment (Standalone Release & Rollout Orchestration)
 Executes independently after PR merge to safely roll out changes to production environments.
 
-1. **DL4 $\to$ DL3 (`dl4-to-dl3-release-planner.md`):** Evaluates runtime Blast Radius, builds an Expand-and-Contract runbook (`docs/dl4-release-plans/<release-id>.md`), and assigns every atomic step by runtime impact to `GREEN`, `YELLOW`, or `RED`. `GREEN`-only runbooks are `AUTO-APPROVED`; runbooks containing `YELLOW` or `RED` steps require explicit human approval before execution.
+1. **DL4 → DL3 (`dl4-to-dl3-release-planner.md`):** Evaluates runtime Blast Radius, builds an Expand-and-Contract runbook (`docs/dl4-release-plans/<release-id>.md`), and assigns every atomic step by runtime impact to `GREEN`, `YELLOW`, or `RED`. `GREEN`-only runbooks are `AUTO-APPROVED`; runbooks containing `YELLOW` or `RED` steps require explicit human approval before execution.
 2. **DL2 Atomic Execution:**
    - `deploy-green.md` autonomously rolls out stateless steps with health checks and automatic rollback on failure.
    - `deploy-yellow.md` handles Feature Flags and canary traffic shifts after `pnpm test:all`, gating 100% production exposure behind smoke/telemetry checks and instant kill-switch rollback.
@@ -144,6 +144,7 @@ Executes independently after PR merge to safely roll out changes to production e
 
 ## Repository Directory Map
 
+### 1. ADD Framework Repository (Agent Prompts & Methodology Docs)
 ```text
 .
 ├── al7-to-al6-agent.md                      # Full ADD: System Analyst (@core/@edge BDD)
@@ -165,8 +166,14 @@ Executes independently after PR merge to safely roll out changes to production e
 ├── deploy-yellow.md                         # ADD-Deployment: Tier 2 Canary / Feature Flag Executor
 ├── deploy-red.md                            # ADD-Deployment: Tier 3 Critical Infra / DB Executor
 ├── architect.md                             # Layer Architecture Reference
-├── README.md                                # Repository Overview & Quickstart
+├── README.md                                # Repository Overview & Layer Reference
 ├── SYSTEM_WORKFLOW.md                       # This master specification
+└── LICENSE                                  # CC BY 4.0 & MIT License Notice
+```
+
+### 2. Target Project Layout (Generated Artifacts & Ephemeral Code)
+```text
+target-project/
 ├── contracts/                               # AL5 Source of Truth (Zod, data-qa, *.core/edge.spec.ts)
 ├── docs/
 │   ├── al7-intent/
@@ -181,4 +188,4 @@ Executes independently after PR merge to safely roll out changes to production e
 
 ## Handshake & State Verification Protocol
 
-Every agent transition MUST emit a standardized state block (`[AL STATE CHECK]`, `[REVERSE-AL STATE CHECK]`, or `[DL STATE CHECK]`) at the top or bottom of its output. CI/CD pipelines and orchestrators parse these blocks to enforce layer invariants, verify test tier splits, validate PR slice sizes, and route deployment steps without human guesswork.
+Every agent transition MUST emit a standardized state block (`[AL STATE CHECK]`, `[REVERSE-AL STATE CHECK]`, or `[DL STATE CHECK]`) **at the top of its output**. CI/CD pipelines and orchestrators parse these blocks to enforce layer invariants, verify test tier splits, validate PR slice sizes, and route deployment steps without human guesswork.

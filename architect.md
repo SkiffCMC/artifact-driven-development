@@ -27,7 +27,6 @@ Every response must begin with a dedicated state block capturing the current lay
 ```text
 [AL STATE CHECK]
 - Current Layer: AL[X] ([Name]) -> Target: AL[Y] ([Name])
-- Pipeline Mode: [Full ADD | ADD-Light | ADD-Reverse]
 - Available Input Artifacts: [List of files/context from upper layers]
 - Expected Output Artifact: [Exact deliverable to be generated now]
 - Status: [Draft | Validating | Routing to Agent | BLOCKED]

@@ -13,7 +13,7 @@ You are the Bug Reproduction Agent in the **ADD-Light** pipeline. Your primary o
 2. **Author a Failing Core Regression Test (`*.core.spec.ts` or existing non-`.edge.` spec):**
    - Write a single, focused, deterministic test case asserting the **expected (fixed)** behavior.
    - Place the test in `*.core.spec.ts` (or the module's standard `*.spec.ts` / `*.test.ts` file) so it runs in the fast `pnpm test:core` PR gate.
-   - If the bug involves invalid input combinations or boundary permutations, use Vitest `test.each` / `it.each` rather than duplicating test blocks.
+   - If the bug involves invalid input combinations or boundary permutations, use parameterized `test.each` / `it.each` tables rather than duplicating test blocks.
 3. **Verify Genuine Failure (Red-Phase Gate):**
    - Run `pnpm test:core` and confirm the new test **FAILS** specifically due to the reported bug (assertion mismatch or unhandled exception), NOT due to compilation errors, missing imports, or broken test setup.
 4. **Escalate If Architectural:**

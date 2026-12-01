@@ -26,7 +26,7 @@ When triggered by an AL6 requirement, you must generate the following AL5 artifa
      - **`*.edge.spec.ts` (Deep Regression / Nightly):** Implements all `@edge` scenarios (rare corner cases, exotic locale/format variations, high-volume batch stress tests, secondary fallbacks).
    - **ADD-Light Bugfix Note:** Production bug reproducers are authored by `al7-to-al5-bug-reproducer.md` in a core spec initially and may be downgraded to `*.edge.spec.ts` during `AL1-5 Test Trimming` if they represent a low-probability corner case.
    - *Backend:* Write API integration tests (e.g., Supertest + Testcontainers) that validate endpoints against the Zod schemas.
-   - *Frontend:* Write Playwright Component Tests with **fully mocked network requests**. Test the UI state transitions based solely on the `data-qa` elements.
+   - *Frontend:* Write component tests (e.g., Playwright CT, Testing Library) with **fully mocked network requests**, asserting UI state transitions strictly via `data-qa` attributes.
 
 4. **Critical Path E2E (Heavy Boundaries - USE SPARINGLY):**
    - Only if the AL6 explicitly describes a `@core` critical cross-system business flow, write a full Playwright E2E test spanning the real DB to the browser (`*.core.e2e.spec.ts`). Avoid exhaustive combinatorial testing here.

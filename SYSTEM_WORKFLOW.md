@@ -7,7 +7,8 @@
 1. **Specifications Are Truth; Code Is Ephemeral:** Business requirements (`AL6`), machine-verifiable boundaries (`AL5`), and architectural blueprints (`AL4`) are the permanent source of truth. Implementation code (`AL2`) is an expendable artifact generated to satisfy contracts.
 2. **Context Pruning & Layer Isolation:** Agents operate strictly within their designated Artifact Layer (`AL` or `DL`). Downstream agents never guess upstream intent; upstream analysts never leak technical implementation details.
 3. **Contract Tiering (`@core` vs `@edge`):** Verification is split into fast PR gates (`*.core.spec.ts`) and exhaustive nightly regressions (`*.edge.spec.ts`).
-4. **Principle of Least Privilege (RBAC):** Deployment agents are segmented by blast radius (`GREEN`, `YELLOW`, `RED`). No agent holds infrastructure or database permissions unnecessary for its step.
+4. **Reviewable Diff Hygiene (`AL1.2`):** Oversized working changes are sliced post-implementation into trunk-safe, feature-flagged Stacked PRs (`< 250` pure LOC per slice) to minimize human reviewer fatigue.
+5. **Principle of Least Privilege (RBAC):** Deployment agents are segmented by blast radius (`GREEN`, `YELLOW`, `RED`). No agent holds infrastructure or database permissions unnecessary for its step.
 
 ---
 
@@ -42,12 +43,15 @@
        ▼  (al1.5-test-trimmer.md)
 [AL1.5: Test Trimming — Deduplicate Zod-covered assertions & compress @edge into it.each]
        │
+       ▼  (al1-2-pr-slicer.md)
+[AL1.2: Stacked PR Slicer — Pure LOC Gate (<250 Green | 250-499 Evaluate | >=500 Mandatory Split)]
+       │
        ▼  (al1-linter.md)
-[AL1: AST Linting & Formatting Gate — Zero warnings/errors]
+[AL1: AST Linting & Formatting Gate — Run per PR slice]
        │
        ▼  (al0-reviewer.md)
-[AL0: Artifact-Scoped Code Review]
-       ├──▶ In-Scope Violations ──▶ Block PR until fixed
+[AL0: Artifact-Scoped Code Review — Run per PR slice]
+       ├──▶ In-Scope Violations ──▶ Block PR slice until fixed
        └──▶ Out-of-Scope / Legacy Debt ──▶ Append to docs/al7-intent/tech-debt-backlog.md
 
 ====================================================================================================
@@ -74,15 +78,18 @@ Used when introducing new domain capabilities, stateful storage, or external int
 1. **AL7 $\to$ AL6 (`al7-to-al6-agent.md`):** Converts raw stakeholder intent into Ubiquitous Language, User Stories, and BDD Acceptance Criteria. Every scenario MUST be tagged `@core` or `@edge`.
 2. **AL6 $\to$ AL5 (`al6-to-al5-agent.md`):** Generates Zod schemas, `data-qa` dictionaries, and isolated test files (`*.core.spec.ts` for fast PR checks; `*.edge.spec.ts` for nightly regression).
 3. **AL5 $\to$ AL4 (`al5-to-al4-agent.md`):** Produces the technical design blueprint (modules, state mutations, error boundaries).
-4. **AL4 $\to$ AL3 $\to$ AL2:** Routes pruned context to the coding agent to implement code until all AL5 tests pass.
-5. **Post-Processing (`AL1.5` $\to$ `AL1` $\to$ `AL0`):** Trims redundant tests, enforces AST lint/format rules, and runs a strict scope-bounded review.
+4. **AL4 $\to$ AL3 $\to$ AL2:** Routes pruned context to `al3-to-al2-tester-agent.md` and `al3-to-al2-coder-agent.md` to implement code until all AL5 tests pass.
+5. **Post-Processing (`AL1.5` $\to$ `AL1.2` $\to$ `AL1` $\to$ `AL0`):**
+   - `AL1.5` trims redundant tests.
+   - `AL1.2` measures Pure Production LOC (excluding tests and `i18n`): keeps `< 250` LOC as 1 PR, evaluates slicing for `250–499` LOC, and enforces sequential trunk-safe Stacked PRs (`< 250` LOC each, hidden behind preprod/disabled flags if premature) for `>= 500` LOC (escalating to human only if semantically unsliceable).
+   - `AL1` enforces AST lint/format rules and `AL0` runs a strict scope-bounded review per slice.
 
 ### Mode 2: ADD-Light (Bugfixes & Micro-Adjustments)
 Used for deterministic bugfixes and localized behavior tweaks (~70–80% of engineering tasks). Bypasses heavy `AL6` and `AL4` ceremonies.
 
 1. **AL7 $\to$ AL5 (Triggered Bugfix):** Reproduce the bug directly as a failing contract test in `*.core.spec.ts` (Loot Filter).
 2. **AL5 $\to$ AL2:** Modify implementation code until the failing test turns green.
-3. **AL1.5 $\to$ AL1 $\to$ AL0:** Optionally downgrade low-probability corner tests to `*.edge.spec.ts` during trimming, run linter, and merge via fast-track `GREEN` deployment.
+3. **AL1.5 $\to$ AL1.2 $\to$ AL1 $\to$ AL0:** Optionally downgrade low-probability corner tests to `*.edge.spec.ts` during trimming, verify single-PR size (`< 250` LOC), run linter, and merge via fast-track `GREEN` deployment.
 
 ### Mode 3: Reverse-ADD (Auditing Non-ADD Pull Requests)
 Used to audit standard PRs or legacy changes without forcing contributors to write upfront artifacts.
@@ -97,48 +104,5 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 
 | Execution Trigger | Test Suite Command | Quality & Review Gates | Deployment Routing |
 | :--- | :--- | :--- | :--- |
-| **On Pull Request** | `pnpm test:core` (`*.core.spec.ts`) | `AL1` Linter + `AL0` Scoped Review (or `Reverse-ADD` Critic) | `DL4` generates Runbook; `GREEN` steps execute automatically |
-| **Nightly Cron (`02:00 UTC`)** | `pnpm test:all` (`*.core.spec.ts` + `*.edge.spec.ts`) | Failures auto-logged to `docs/al7-intent/tech-debt-backlog.md` | None (Diagnostic) |
-| **Production Release** | `pnpm test:all` | Full `DL4` Runbook verified | `GREEN` (Auto) / `YELLOW` (Flag Gate) / `RED` (Backup + Approval) |
-
----
-
-## Repository Directory Map
-
-```text
-.
-├── .ag/
-│   └── agents/
-│       ├── al7-to-al6-agent.md              # System Analyst (@core/@edge BDD + Audit)
-│       ├── al6-to-al5-agent.md              # QA & Contract Gatekeeper (Zod, data-qa, split specs)
-│       ├── al5-to-al4-agent.md              # Software Architect (Design Blueprint)
-│       ├── al4-to-al3-agent.md              # Context Router
-│       ├── al3-to-al2-tester-agent.md       # TDD Implementation Tester
-│       ├── al3-to-al2-coder-agent.md        # TDD Implementation Coder
-│       ├── al1.5-test-trimmer.md            # Post-Green Test Optimizer
-│       ├── al1-linter.md                    # AST Linter & Formatter Gate
-│       ├── al0-reviewer.md                  # Artifact-Scoped PR Reviewer
-│       ├── rev-al2-to-al4-al5-agent.md      # Reverse-ADD Step 1: Blind Decompiler
-│       ├── rev-al4-al5-to-al6-agent.md      # Reverse-ADD Step 2: Behavioral Synthesizer
-│       ├── rev-al6-5-semantic-critic-agent.md # Reverse-ADD Step 3: Semantic Diff Critic
-│       ├── dl4-release-planner.md           # Step-Level Release Architect & RBAC Router
-│       ├── deploy-green.md                  # Tier 1 Autonomous Executor
-│       ├── deploy-yellow.md                 # Tier 2 Canary / Feature Flag Executor
-│       └── deploy-red.md                    # Tier 3 Critical Infra / DB Executor
-├── contracts/                               # AL5 Source of Truth (Zod, data-qa, *.core/edge.spec.ts)
-├── docs/
-│   ├── al7-intent/
-│   │   └── tech-debt-backlog.md             # Auto-captured out-of-scope findings & nightly edge failures
-│   ├── al6-requirements/                    # Approved BDD specifications
-│   ├── al4-design/                          # Approved architectural blueprints
-│   └── dl4-release-plans/                   # Generated step-level release runbooks
-├── src/                                     # AL2 Ephemeral Implementation
-├── .agrules                                 # Global agent invariants & coding rules
-└── SYSTEM_WORKFLOW.md                       # This master specification
-```
-
----
-
-## Handshake & State Verification Protocol
-
-Every agent transition MUST emit a standardized state block (`[AL STATE CHECK]`, `[REVERSE-AL STATE CHECK]`, or `[DL STATE CHECK]`) at the top or bottom of its output. CI/CD pipelines and orchestrators parse these blocks to enforce layer invariants, verify test tier splits, and route deployment steps without human guesswork.
+| **On Pull Request** | `pnpm test:core` (`*.core.spec.ts`) | `AL1.2` Size Check + `AL1` Linter + `AL0` Scoped Review (or `Reverse-ADD` Critic) | `DL4` generates Runbook; `GREEN` steps execute automatically |
+| **Nightly Cron (`02:00 UTC`)** | `pnpm test:all` (`*.core.spec.ts` + `*.edge.spec.ts`) | Failures auto-logged to `docs/al7-intent/tech-debt-backlog.md` | None (Diagnostic)

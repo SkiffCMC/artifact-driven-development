@@ -9,6 +9,7 @@
 3. **Contract Tiering & Core-by-Default (`@core` vs `@edge`):** Fast PR gates (`pnpm test:core`) run all `*.core.spec.ts` files **plus** any standard `*.spec.ts`/`*.test.ts` files not explicitly suffixed with `.edge.`. Exhaustive corner cases (`*.edge.spec.ts`) run in nightly regressions and pre-release gates (`pnpm test:all`).
 4. **Reviewable Diff Hygiene & Comment Minimalism (`AL1-2` & `AL1`):** Oversized working changes (`Size L >= 500` pure LOC) are sliced post-implementation into trunk-safe, feature-flagged Stacked PRs (`Size S < 250` pure LOC per slice). Code must be self-explanatory with minimal, strictly English one-line comments.
 5. **Standalone Deployment & Least Privilege (RBAC):** Release execution (`ADD-Deployment`) is decoupled from build-time generation and segmented by step-level runtime blast radius (`GREEN`, `YELLOW`, `RED`).
+6. **Reference Stack Convention:** Specifications and agent prompts default to **TypeScript, Zod, ESLint, and `pnpm` (`test:core` / `test:all`)** as an executable reference baseline. Teams may substitute equivalent runtime validators, linters, and test runners without altering layer contracts.
 
 ---
 

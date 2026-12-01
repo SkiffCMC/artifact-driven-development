@@ -36,4 +36,4 @@ In **Full ADD**, task refinement flows strictly top-down (`AL7 -> AL0`). Skippin
 
 ## License Notice
 
-*The ADD methodology text, documentation, and architecture diagrams are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code snippets, agent prompt templates, and `.agrules` are licensed under the MIT License.*
+*The ADD methodology text, documentation, and architecture diagrams are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Code snippets and agent prompt templates are licensed under the MIT License.*

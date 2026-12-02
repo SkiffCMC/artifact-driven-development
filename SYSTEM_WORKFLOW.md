@@ -120,7 +120,7 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 
 1. **Step 1 — Structural Decompilation (`rev-al2-to-al4-al5-agent.md`):** Reads raw `git diff` *blindly* (without viewing the ticket) to extract factual architecture changes (`Reconstructed AL4`) and actual input validation/test coverage (`Reconstructed AL5`).
 2. **Step 2 — Behavioral Synthesis (`rev-al4-al5-to-al6-agent.md`):** Strips the raw diff and translates `Reconstructed AL4/AL5` into honest `@core`/`@edge` BDD scenarios (`Reconstructed AL6`).
-3. **Step 3 — Semantic Diff Audit (`rev-al6-5-semantic-critic-agent.md`):** Compares the original ticket (`AL7`) against `Reconstructed AL6/AL4`, flagging **Omissions**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
+3. **Step 3 — Grounded Semantic Diff Audit (`rev-al6-5-semantic-critic-agent.md`):** Compares the original ticket (`AL7`), PR description, and PR stack context against `Reconstructed AL6/AL4`, verifies every candidate discrepancy against the repository (`trunk` baseline and upstream/server guards) to discard false positives, and flags only repo-verified **Omissions / Broken Promises**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
 
 ### Pipeline 4: ADD-Deployment (Standalone Release & Rollout Orchestration)
 Executes independently after PR merge to safely roll out changes to production environments.

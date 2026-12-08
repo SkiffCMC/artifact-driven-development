@@ -1,6 +1,6 @@
 # Artifact-Driven Development (ADD) — Master System Workflow
 
-**Artifact-Driven Development (ADD)** is a deterministic, contract-first engineering methodology designed to eliminate LLM abstraction drift, prevent PR scope creep, and enforce least-privilege automation across four independent operational pipelines: **Full ADD**, **ADD-Light**, **ADD-Reverse**, and **ADD-Deployment**.
+**Artifact-Driven Development (ADD)** is a deterministic, contract-first engineering methodology designed to eliminate LLM abstraction drift, prevent PR scope creep, and enforce least-privilege automation across four independent operational pipelines: **Full ADD** (including the **BA Self-Service Track**), **ADD-Light**, **ADD-Reverse**, and **ADD-Deployment**.
 
 ## Core Principles
 
@@ -17,33 +17,39 @@
 
 ```text
 ====================================================================================================
-1. BUILD-TIME PIPELINES (Full ADD & ADD-Light)
+1. BUILD-TIME PIPELINES (Full ADD, BA Self-Service Track & ADD-Light)
 ====================================================================================================
 [AL7: Raw Intent / Bug Report]
        │
-       ├──▶ (Full ADD: al7-to-al6-agent.md)
+       ├──▶ (Feature / Change: al7-to-al6-agent.md)
        │    [AL6: Tiered BDD Requirements (@core / @edge)]
        │           │
-       │           ▼  (al6-to-al5-agent.md)
+       │           ├──▶ (Optional BA Triage: al6-5-feasibility-triage.md)
+       │           │    [AL6-5: Feasibility & Blast-Radius Assessment (Size | Clarity | Layer)]
+       │           │           ├──▶ BA SELF-SERVICE APPROVED (Profile A: Frontend | Profile B: Backend XS)
+       │           │           │         └──▶ Fast-Track BA Implementation (AL5 -> AL2 -> Quality Gates)
+       │           │           └──▶ HANDOFF TO DEVELOPER ──┐
+       │           │                                       ▼
+       │           ▼  (al6-to-al5-agent.md)  ◀───────────┘
        │    [AL5: Zero-Trust Contracts — Zod Schemas, data-qa Maps, *.core.spec.ts & *.edge.spec.ts]
        │           │
-       │           ▼  (al5-to-al4-agent.md)
+       │           ▼  (al5-to-al4-agent.md) [Skipped in BA Self-Service Track]
        │    [AL4: Architectural Blueprint, Data Model & Orchestration]
        │           │
-       │           ▼  (al4-to-al3-agent.md)
+       │           ▼  (al4-to-al3-agent.md) [Skipped in BA Self-Service Track]
        │    [AL3: Execution Routing & Context Pruning]
        │           │
        │           ▼  (al3-to-al2-tester-agent.md, al3-to-al2-coder-agent.md)
        │    [AL2: Ephemeral Implementation Code (TDD Loop until AL5 Specs are Green)]
        │
-       └──▶ (ADD-Light: al7-to-al5-bug-reproducer.md)
+       └──▶ (Bugfix — ADD-Light: al7-to-al5-bug-reproducer.md)
             [AL5: Failing Core Regression Test (Loot Filter)]
                    │
                    ▼  (al3-to-al2-coder-agent.md)
             [AL2: Targeted Bugfix Implementation until Regression Test is Green]
 
 ====================================================================================================
-2. QUALITY, HYGIENE & REMEDIATION GATES (Shared by Full ADD & ADD-Light)
+2. QUALITY, HYGIENE & REMEDIATION GATES (Shared by Full ADD, BA Track & ADD-Light)
 ====================================================================================================
 [AL2: Green Implementation]
        │
@@ -58,13 +64,13 @@
        │
        ▼  (al0-reviewer.md)
 [AL0: Artifact-Scoped Code Review — Run per PR slice]
-       ├──▶ In-Scope Violations ──▶ Block PR slice until fixed
+       ├──▶ In-Scope / Scope-Boundary Violations ──▶ Block PR slice until fixed
        └──▶ Out-of-Scope / Legacy Debt ──▶ Append to docs/al7-intent/tech-debt-backlog.md
 
 ====================================================================================================
 3. AUDIT PIPELINE FOR EXTERNAL / NON-ADD CODE (ADD-Reverse)
 ====================================================================================================
-[Raw Git Diff + Ticket AL7]
+[Raw Git Diff + Ticket AL7 + PR Context]
        │
        ▼  (rev-al2-to-al4-al5-agent.md)
 [Reconstructed AL4 & AL5: Blind Structural Decompilation]
@@ -73,7 +79,7 @@
 [Reconstructed AL6: Honest Behavioral Synthesis (@core / @edge)]
        │
        ▼  (rev-al6-5-semantic-critic-agent.md)
-[Semantic Diff Audit: Omissions, Scope Creep -> tech-debt-backlog.md, Contract Gaps]
+[Grounded Semantic Diff Audit: Claim-by-Claim Check + Repo Falsification -> Verdict]
 
 ====================================================================================================
 4. DEPLOY-TIME PIPELINE (Standalone ADD-Deployment: Step-Level RBAC Orchestration)
@@ -93,7 +99,7 @@
 
 ---
 
-## Operating Modes & Four Independent Pipelines
+## Operating Modes & Operational Pipelines
 
 ### Pipeline 1: Full ADD (New Features & Architectural Changes)
 Used when introducing new domain capabilities, stateful storage, or external integrations (~20–30% of engineering tasks).
@@ -108,6 +114,16 @@ Used when introducing new domain capabilities, stateful storage, or external int
    - `AL1` enforces AST lint/format rules, strict TypeScript checks, and minimalist English one-line comments.
    - `AL0` runs a strict artifact-scoped review per slice and offloads out-of-scope debt to `docs/al7-intent/tech-debt-backlog.md`.
 
+### Pipeline 1B: BA Self-Service Track (`AL6 → AL6-5 → AL5 → AL2 → AL0`)
+Allows Business Analysts (BAs) to self-implement small, low-risk changes safely under automated contract and review guardrails.
+
+1. **AL6 → AL6-5 (`al6-5-feasibility-triage.md`):** Inspects the repository read-only and scores **Size (`XS` / `S` / `M` / `L`)**, **Clarity (`HIGH` / `MEDIUM` / `LOW`)**, and **Blast Radius Layer (`FRONTEND-ONLY` / `BACKEND-TOUCH` / `STATEFUL-DB-INFRA`)**:
+   - **Approved Profiles (`BA SELF-SERVICE APPROVED`):**
+     - **Profile A (`FRONTEND-ONLY`):** `XS (< 125 LOC)` with `HIGH`/`MEDIUM` clarity, or `S (125–249 LOC)` with `HIGH` clarity.
+     - **Profile B (`BACKEND-TOUCH` Micro-Change):** Stateless backend change strictly `XS (< 125 LOC)` with `HIGH` clarity (direct precedent in existing module/resolver).
+   - **Escalation (`HANDOFF TO DEVELOPER`):** Any `STATEFUL-DB-INFRA` Red Flag, `M`/`L` size, or `LOW` clarity routes the `AL6` spec directly to an engineer in **Full ADD**.
+2. **AL6-5 → AL5 → AL2 → Quality Gates:** On approved profiles, the BA generates `AL5` contracts (`al6-to-al5-agent.md`), implements code within the allowed candidate files (`al3-to-al2-coder-agent.md`), and passes `AL1-5`, `AL1-2`, `AL1`, and `AL0` scoped review.
+
 ### Pipeline 2: ADD-Light (Bugfixes & Micro-Adjustments)
 Used for deterministic bugfixes and localized behavior tweaks (~70–80% of engineering tasks). Bypasses heavy `AL6` and `AL4` ceremonies.
 
@@ -120,7 +136,7 @@ Used to audit standard PRs or legacy changes without forcing contributors to wri
 
 1. **Step 1 — Structural Decompilation (`rev-al2-to-al4-al5-agent.md`):** Reads raw `git diff` *blindly* (without viewing the ticket) to extract factual architecture changes (`Reconstructed AL4`) and actual input validation/test coverage (`Reconstructed AL5`).
 2. **Step 2 — Behavioral Synthesis (`rev-al4-al5-to-al6-agent.md`):** Strips the raw diff and translates `Reconstructed AL4/AL5` into honest `@core`/`@edge` BDD scenarios (`Reconstructed AL6`).
-3. **Step 3 — Grounded Semantic Diff Audit (`rev-al6-5-semantic-critic-agent.md`):** Compares the original ticket (`AL7`), PR description, and PR stack context against `Reconstructed AL6/AL4`, verifies every candidate discrepancy against the repository (`trunk` baseline and upstream/server guards) to discard false positives, and flags only repo-verified **Omissions / Broken Promises**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
+3. **Step 3 — Grounded Semantic Diff Audit (`rev-al6-5-semantic-critic-agent.md`):** Compares every atomic claim in the original ticket (`AL7`) and PR description/stack context against `Reconstructed AL6/AL4`, verifies every candidate discrepancy against the repository (`trunk` baseline and upstream/server guards) to discard false positives, and flags only repo-verified **Omissions / Broken Promises**, **Silent Scope Creep** (routed to `tech-debt-backlog.md`), **Contract Gaps**, and **Implicit Architectural Decisions**.
 
 ### Pipeline 4: ADD-Deployment (Standalone Release & Rollout Orchestration)
 Executes independently after PR merge to safely roll out changes to production environments.
@@ -148,7 +164,8 @@ Executes independently after PR merge to safely roll out changes to production e
 ### 1. ADD Framework Repository (Agent Prompts & Methodology Docs)
 ```text
 .
-├── al7-to-al6-agent.md                      # Full ADD: System Analyst (@core/@edge BDD)
+├── al7-to-al6-agent.md                      # Full ADD & BA Track: System Analyst (@core/@edge BDD)
+├── al6-5-feasibility-triage.md              # BA Self-Service Gate: Feasibility & Blast-Radius Triage
 ├── al7-to-al5-bug-reproducer.md             # ADD-Light: Bug Reproducer (AL7 -> Failing AL5 Test)
 ├── al6-to-al5-agent.md                      # QA & Contract Gatekeeper (Zod, data-qa, split specs)
 ├── al5-to-al4-agent.md                      # Software Architect (Design Blueprint)
@@ -158,10 +175,10 @@ Executes independently after PR merge to safely roll out changes to production e
 ├── al1-5-test-trimmer.md                    # Post-Green Test Optimizer
 ├── al1-2-pr-slicer.md                       # Stacked PR Decomposer (Size S | M | L)
 ├── al1-linter.md                            # AST Linter, Type-Check & One-Line Comment Gate
-├── al0-reviewer.md                          # Artifact-Scoped PR Reviewer (Full ADD & ADD-Light)
+├── al0-reviewer.md                          # Artifact-Scoped PR Reviewer (Full ADD, BA Track & Light)
 ├── rev-al2-to-al4-al5-agent.md              # ADD-Reverse Step 1: Blind Decompiler
 ├── rev-al4-al5-to-al6-agent.md              # ADD-Reverse Step 2: Behavioral Synthesizer
-├── rev-al6-5-semantic-critic-agent.md       # ADD-Reverse Step 3: Semantic Diff Critic
+├── rev-al6-5-semantic-critic-agent.md       # ADD-Reverse Step 3: Grounded Semantic Diff Critic
 ├── dl4-to-dl3-release-planner.md            # ADD-Deployment: Release Architect & RBAC Router
 ├── deploy-green.md                          # ADD-Deployment: Tier 1 Autonomous Executor
 ├── deploy-yellow.md                         # ADD-Deployment: Tier 2 Canary / Feature Flag Executor

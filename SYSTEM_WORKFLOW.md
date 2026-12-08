@@ -27,16 +27,16 @@
        │           ├──▶ (Optional BA Triage: al6-5-feasibility-triage.md)
        │           │    [AL6-5: Feasibility & Blast-Radius Assessment (Size | Clarity | Layer)]
        │           │           ├──▶ BA SELF-SERVICE APPROVED (Profile A: Frontend | Profile B: Backend XS)
-       │           │           │         └──▶ Fast-Track BA Implementation (AL5 -> AL2 -> Quality Gates)
-       │           │           └──▶ HANDOFF TO DEVELOPER ──┐
-       │           │                                       ▼
-       │           ▼  (al6-to-al5-agent.md)  ◀───────────┘
+       │           │           │         └──▶ Enters AL5 -> AL4 (Auto-Default) -> AL3 (Auto-Default) -> AL2
+       │           │           └──▶ HANDOFF TO DEVELOPER (Full ADD) ──┐
+       │           │                                                  ▼
+       │           ▼  (al6-to-al5-agent.md)  ◀──────────────────────┘
        │    [AL5: Zero-Trust Contracts — Zod Schemas, data-qa Maps, *.core.spec.ts & *.edge.spec.ts]
        │           │
-       │           ▼  (al5-to-al4-agent.md) [Skipped in BA Self-Service Track]
+       │           ▼  (al5-to-al4-agent.md) [Auto-Default Mode in BA Track]
        │    [AL4: Architectural Blueprint, Data Model & Orchestration]
        │           │
-       │           ▼  (al4-to-al3-agent.md) [Skipped in BA Self-Service Track]
+       │           ▼  (al4-to-al3-agent.md) [Auto-Routing Mode in BA Track]
        │    [AL3: Execution Routing & Context Pruning]
        │           │
        │           ▼  (al3-to-al2-tester-agent.md, al3-to-al2-coder-agent.md)
@@ -114,15 +114,16 @@ Used when introducing new domain capabilities, stateful storage, or external int
    - `AL1` enforces AST lint/format rules, strict TypeScript checks, and minimalist English one-line comments.
    - `AL0` runs a strict artifact-scoped review per slice and offloads out-of-scope debt to `docs/al7-intent/tech-debt-backlog.md`.
 
-### Pipeline 1B: BA Self-Service Track (`AL6 → AL6-5 → AL5 → AL2 → AL0`)
-Allows Business Analysts (BAs) to self-implement small, low-risk changes safely under automated contract and review guardrails.
+### Pipeline 1B: BA Self-Service Track (`AL6 → AL6-5 → AL5 → AL4 → AL3 → AL2 → AL0`)
+Allows Business Analysts (BAs) to self-implement small, low-risk changes while preserving the full artifact chain (`AL4` and `AL3` execute automatically using conservative codebase defaults without asking the BA technical questions).
 
-1. **AL6 → AL6-5 (`al6-5-feasibility-triage.md`):** Inspects the repository read-only and scores **Size (`XS` / `S` / `M` / `L`)**, **Clarity (`HIGH` / `MEDIUM` / `LOW`)**, and **Blast Radius Layer (`FRONTEND-ONLY` / `BACKEND-TOUCH` / `STATEFUL-DB-INFRA`)**:
+1. **AL6 → AL6-5 (`al6-5-feasibility-triage.md`):** Inspects the repository read-only and outputs explicit scores for **Size (`XS` / `S` / `M` / `L`)**, **Clarity (`HIGH` / `MEDIUM` / `LOW`)**, and **Blast Radius Layer (`FRONTEND-ONLY` / `BACKEND-TOUCH` / `STATEFUL-DB-INFRA`)**:
    - **Approved Profiles (`BA SELF-SERVICE APPROVED`):**
      - **Profile A (`FRONTEND-ONLY`):** `XS (< 125 LOC)` with `HIGH`/`MEDIUM` clarity, or `S (125–249 LOC)` with `HIGH` clarity.
      - **Profile B (`BACKEND-TOUCH` Micro-Change):** Stateless backend change strictly `XS (< 125 LOC)` with `HIGH` clarity (direct precedent in existing module/resolver).
    - **Escalation (`HANDOFF TO DEVELOPER`):** Any `STATEFUL-DB-INFRA` Red Flag, `M`/`L` size, or `LOW` clarity routes the `AL6` spec directly to an engineer in **Full ADD**.
-2. **AL6-5 → AL5 → AL2 → Quality Gates:** On approved profiles, the BA generates `AL5` contracts (`al6-to-al5-agent.md`), implements code within the allowed candidate files (`al3-to-al2-coder-agent.md`), and passes `AL1-5`, `AL1-2`, `AL1`, and `AL0` scoped review.
+2. **AL6-5 → AL5 → AL4 (Auto-Default) → AL3 (Auto-Default) → AL2:** On approved profiles, `al6-to-al5-agent.md` generates contracts, `al5-to-al4-agent.md` and `al4-to-al3-agent.md` automatically select conservative existing codebase patterns (locking edits to `AL6-5` `Candidate Files` without asking the BA architectural questions), and `AL2` agents implement and test the change.
+3. **Quality Gates (`AL1-5` → `AL1-2` → `AL1` → `AL0`):** Verifies size thresholds, lint rules, contract fidelity, and adherence to the approved `Profile A`/`Profile B` file boundaries before human PR merge.
 
 ### Pipeline 2: ADD-Light (Bugfixes & Micro-Adjustments)
 Used for deterministic bugfixes and localized behavior tweaks (~70–80% of engineering tasks). Bypasses heavy `AL6` and `AL4` ceremonies.
@@ -168,8 +169,8 @@ Executes independently after PR merge to safely roll out changes to production e
 ├── al6-5-feasibility-triage.md              # BA Self-Service Gate: Feasibility & Blast-Radius Triage
 ├── al7-to-al5-bug-reproducer.md             # ADD-Light: Bug Reproducer (AL7 -> Failing AL5 Test)
 ├── al6-to-al5-agent.md                      # QA & Contract Gatekeeper (Zod, data-qa, split specs)
-├── al5-to-al4-agent.md                      # Software Architect (Design Blueprint)
-├── al4-to-al3-agent.md                      # Context Router
+├── al5-to-al4-agent.md                      # Software Architect (Design Blueprint / Auto-Default)
+├── al4-to-al3-agent.md                      # Context Router (Standard & Auto-Routing)
 ├── al3-to-al2-tester-agent.md               # TDD Implementation Tester
 ├── al3-to-al2-coder-agent.md                # TDD Implementation Coder
 ├── al1-5-test-trimmer.md                    # Post-Green Test Optimizer

@@ -171,7 +171,7 @@ Executes independently after PR merge to safely roll out changes to production e
 ### 1. ADD Framework Repository (Agent Prompts & Methodology Docs)
 ```text
 .
-├── al7-5-intent-value-brief.md                     # Pre-AL6 Value Gate: Provenance, Alternatives & Scope Check
+├── al7-5-intent-value-brief.md              # Pre-AL6 Value Gate: Provenance, Alternatives & Scope Check
 ├── al7-to-al6-agent.md                      # Full ADD & BA Track: System Analyst (@core/@edge BDD)
 ├── al6-5-feasibility-triage.md              # BA Self-Service Gate: Feasibility & Blast-Radius Triage
 ├── al7-to-al5-bug-reproducer.md             # ADD-Light: Bug Reproducer (AL7 -> Failing AL5 Test)

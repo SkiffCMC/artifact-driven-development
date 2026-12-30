@@ -21,7 +21,7 @@
 ====================================================================================================
 [AL7: Raw Intent / Bug Report]
        │
-       ├──▶ (Optional Value Gate: al7-5-value-brief.md) [Recommended for non-trivial intents]
+       ├──▶ (Optional Value Gate: al7-5-intent-value-brief.md) [Recommended for non-trivial intents]
        │    [AL7-5: Intent & Value Brief — Provenance | Do-Nothing | Alternatives (Goal Fit × Simplicity)]
        │           ├──▶ PROCEED (Option #X) / NARROW SCOPE ──┐
        │           └──▶ NEEDS DATA / DROP (Won't Fix)         │

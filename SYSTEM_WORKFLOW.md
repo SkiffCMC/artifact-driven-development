@@ -1,6 +1,6 @@
 # Artifact-Driven Development (ADD) — Master System Workflow
 
-**Artifact-Driven Development (ADD)** is a deterministic, contract-first engineering methodology designed to eliminate LLM abstraction drift, prevent PR scope creep, and enforce least-privilege automation across four independent operational pipelines: **Full ADD** (including the **BA Self-Service Track**), **ADD-Light**, **ADD-Reverse**, and **ADD-Deployment**.
+**Artifact-Driven Development (ADD)** is a deterministic, contract-first engineering methodology designed to reduce LLM abstraction drift, prevent PR scope creep, and enforce least-privilege automation across four independent operational pipelines: **Full ADD** (including the **BA Self-Service Track**), **ADD-Light**, **ADD-Reverse**, and **ADD-Deployment**.
 
 ## Core Principles
 
@@ -21,7 +21,12 @@
 ====================================================================================================
 [AL7: Raw Intent / Bug Report]
        │
-       ├──▶ (Feature / Change: al7-to-al6-agent.md)
+       ├──▶ (Optional Value Gate: al7-5-value-brief.md) [Recommended for non-trivial intents]
+       │    [AL7-5: Intent & Value Brief — Provenance | Do-Nothing | Alternatives (Goal Fit × Simplicity)]
+       │           ├──▶ PROCEED (Option #X) / NARROW SCOPE ──┐
+       │           └──▶ NEEDS DATA / DROP (Won't Fix)         │
+       │                                                      ▼
+       ├──▶ (Feature / Change: al7-to-al6-agent.md)  ◀────────┘
        │    [AL6: Tiered BDD Requirements (@core / @edge)]
        │           │
        │           ├──▶ (Optional BA Triage: al6-5-feasibility-triage.md)
@@ -92,7 +97,7 @@
        └──▶ Contains YELLOW/RED ──▶ PENDING HUMAN APPROVAL
        │
        ▼  (DL2 Atomic Execution)
-       ├──▶ 🟢 GREEN Agent (deploy-green.md)  ──▶ Stateless rollouts (100% Autonomous)
+       ├──▶ 🟢 GREEN Agent (deploy-green.md)  ──▶ Stateless rollouts (Autonomous)
        ├──▶ 🟡 YELLOW Agent (deploy-yellow.md) ──▶ Feature Flags / Canary (Smoke Check + Flag Gate)
        └──▶ 🔴 RED Agent (deploy-red.md)      ──▶ DB Migrations / Infra (Backup + Human Approval)
 ```
@@ -104,6 +109,7 @@
 ### Pipeline 1: Full ADD (New Features & Architectural Changes)
 Used when introducing new domain capabilities, stateful storage, or external integrations (~20–30% of engineering tasks).
 
+0. **AL7 → AL7-5 (`al7-5-value-brief.md`, *Optional*):** For non-trivial or ambiguous feature requests, separates raw intent from its relay requester and originating business author, runs the Do-Nothing test, checks reach/success signal, and ranks alternatives by `Goal Fit × Simplicity` (with `PROVISIONAL` `XS`–`L` estimates) before spending `AL6`/`AL5`/`AL4` budget. Outputs `PROCEED (Option #X)`, `NARROW SCOPE`, `NEEDS DATA`, or `DROP / WON'T FIX`.
 1. **AL7 → AL6 (`al7-to-al6-agent.md`):** Converts raw stakeholder intent into Ubiquitous Language, User Stories, and BDD Acceptance Criteria. Every scenario MUST be tagged `@core` or `@edge`.
 2. **AL6 → AL5 (`al6-to-al5-agent.md`):** Generates Zod schemas, `data-qa` dictionaries, and isolated test files (`*.core.spec.ts` or standard non-`.edge.` specs for fast PR checks; `*.edge.spec.ts` for nightly regression).
 3. **AL5 → AL4 (`al5-to-al4-agent.md`):** Produces the technical design blueprint (modules, state mutations, error boundaries).
@@ -165,6 +171,7 @@ Executes independently after PR merge to safely roll out changes to production e
 ### 1. ADD Framework Repository (Agent Prompts & Methodology Docs)
 ```text
 .
+├── al7-5-value-brief.md                     # Pre-AL6 Value Gate: Provenance, Alternatives & Scope Check
 ├── al7-to-al6-agent.md                      # Full ADD & BA Track: System Analyst (@core/@edge BDD)
 ├── al6-5-feasibility-triage.md              # BA Self-Service Gate: Feasibility & Blast-Radius Triage
 ├── al7-to-al5-bug-reproducer.md             # ADD-Light: Bug Reproducer (AL7 -> Failing AL5 Test)
